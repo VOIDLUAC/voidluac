@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOID LUAC - Share MonetLoader</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd81f;--w:#fff;--cream:#fffbe0;--ink:#3d2f00}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:var(--ink);background:linear-gradient(#ffe44d,#fff6b8 55%,#fff);min-height:100vh;padding:20px 14px 60px}
+main{max-width:560px;margin:auto;position:relative;z-index:1}
+h1{font:clamp(44px,15vw,76px)/1 'Lilita One',cursive;text-align:center;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 #e0a800;margin:18px 0 10px}
+.sub{text-align:center;font-weight:800;margin-bottom:22px}
+.card{background:var(--w);border:3px solid var(--ink);border-radius:26px 10px 26px 10px;box-shadow:0 6px 0 var(--ink);padding:16px;margin-bottom:18px}
+.card h2{font:24px 'Lilita One',cursive;overflow-wrap:anywhere}
+.card p{margin:4px 0 10px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,input,textarea{font:800 16px Nunito,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;color:var(--ink);background:var(--w)}
+input,textarea{width:100%;margin-top:8px;background:var(--cream)}
+button{cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.6}
+.dl{background:var(--y);flex:1}
+.on{background:#ffe97a}
+.bub{position:fixed;bottom:-60px;border:2px solid #fff;border-radius:50%;background:#ffffff55;animation:up linear infinite;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh)}}
+@media(prefers-reduced-motion:reduce){.bub{display:none}}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<h1>VOID LUAC</h1>
+<p class="sub">🐠 Gudang script Lua MonetLoader 🫧</p>
+<input id="cari" placeholder="🔍 Cari file..." style="margin:0 0 18px">
+<div id="list"><p class="sub">Memuat...</p></div>
+</main>
+<script>
+const REPO="VOIDLUAC/voidluac";
+const $=id=>document.getElementById(id);
+let data=[];
+function el(t,x,c){const e=document.createElement(t); if(x!=null)e.textContent=x; if(c)e.className=c; return e}
+for(let i=0;i<14;i++){
+  const b=el("i",null,"bub"),s=8+Math.random()*30;
+  b.style.cssText=`left:${Math.random()*95}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*9}s`;
+  document.body.append(b);
+}
+function render(){
+  const q=$("cari").value.toLowerCase(), box=$("list");
+  box.replaceChildren();
+  for(const r of data){
+    const judul=r.name||r.tag_name;
+    if(!judul.toLowerCase().includes(q)) continue;
+    const teks=r.body||"", cmd=(teks.match(/^\s*cmd\s*:\s*(.+)$/im)||[])[1];
+    const guna=teks.replace(/^\s*cmd\s*:.*$/im,"").replace(/^\s*kegunaan\s*:\s*/im,"").trim();
+    const c=el("article",null,"card");
+    c.append(el("h2",judul), el("p","Kegunaan: "+(guna||"-")));
+    if(cmd){
+      const k=el("button","📋 CMD: "+cmd.trim());
+      k.onclick=()=>navigator.clipboard.writeText(cmd.trim()).then(()=>k.textContent="Tersalin ✔");
+      c.append(k);
+    }
+    for(const a of r.assets){
+      const row=el("div",null,"row"), d=el("button",`⬇️ ${a.name} (${a.download_count} download)`,"dl");
+      row.style.marginTop="12px";
+      d.onclick=()=>location.href=a.browser_download_url;
+      row.append(d); c.append(row);
+    }
+    box.append(c);
+  }
+  if(!box.children.length) box.append(el("p","Belum ada file.","sub"));
+}
+$("cari").oninput=render;
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`)
+  .then(r=>{if(!r.ok)throw r.status; return r.json()})
+  .then(j=>{data=j; render()})
+  .catch(e=>$("list").replaceChildren(el("p", e===404?"Repository voidluac belum dibuat atau masih private.":"Gagal memuat, coba lagi nanti.","sub")));
+</script>
+</body></html>
