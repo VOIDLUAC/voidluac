@@ -25,12 +25,18 @@ button:disabled{opacity:.6}
 @keyframes up{to{transform:translateY(-115vh)}}
 @media(prefers-reduced-motion:reduce){.bub{display:none}}
 [hidden]{display:none!important}
+.ket{border-top:3px dashed #e0a800;margin-top:14px;padding-top:8px}
+footer{text-align:center;font-weight:800;margin-top:26px}footer a{color:inherit}
 </style></head><body>
 <main>
 <h1>VOID LUAC</h1>
 <p class="sub">🐠 Gudang script Lua MonetLoader 🫧</p>
 <input id="cari" placeholder="🔍 Cari file..." style="margin:0 0 18px">
 <div id="list"><p class="sub">Memuat...</p></div>
+<footer>
+<p>© 2026 VOID LUAC. Hak cipta dilindungi.<br>Dilarang reupload atau menjual file tanpa izin pemilik.</p>
+<p style="margin-top:12px"><a href="https://github.com/VOIDLUAC/voidluac/releases/new">⬆️ Upload file (khusus pemilik)</a></p>
+</footer>
 </main>
 <script>
 const REPO="VOIDLUAC/voidluac";
@@ -42,6 +48,24 @@ for(let i=0;i<14;i++){
   b.style.cssText=`left:${Math.random()*95}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*9}s`;
   document.body.append(b);
 }
+const HIT="https://abacus.jasoncameron.dev", NS="voidluac-github-web";
+const suka={};
+function tombolLike(id){
+  const key="like-"+id, t=el("button","❤️ Like");
+  let sudah=false; try{sudah=!!localStorage.getItem(key)}catch{}
+  const tulis=()=>{t.textContent="❤️ Like"+(suka[id]!=null?" ("+suka[id]+")":""); t.disabled=sudah; t.className=sudah?"on":""};
+  tulis();
+  if(suka[id]==null) fetch(`${HIT}/get/${NS}/${key}`)
+    .then(x=>x.status===404?{value:0}:x.ok?x.json():Promise.reject())
+    .then(j=>{suka[id]=j.value; tulis()}).catch(()=>{});
+  t.onclick=()=>{
+    t.disabled=true;
+    fetch(`${HIT}/hit/${NS}/${key}`).then(x=>x.ok?x.json():Promise.reject())
+      .then(j=>{suka[id]=j.value; sudah=true; try{localStorage.setItem(key,"1")}catch{} tulis()})
+      .catch(()=>{t.disabled=false; alert("Like gagal, coba lagi.")});
+  };
+  return t;
+}
 function render(){
   const q=$("cari").value.toLowerCase(), box=$("list");
   box.replaceChildren();
@@ -51,18 +75,22 @@ function render(){
     const teks=r.body||"", cmd=(teks.match(/^\s*cmd\s*:\s*(.+)$/im)||[])[1];
     const guna=teks.replace(/^\s*cmd\s*:.*$/im,"").replace(/^\s*kegunaan\s*:\s*/im,"").trim();
     const c=el("article",null,"card");
-    c.append(el("h2",judul), el("p","Kegunaan: "+(guna||"-")));
-    if(cmd){
-      const k=el("button","📋 CMD: "+cmd.trim());
-      k.onclick=()=>navigator.clipboard.writeText(cmd.trim()).then(()=>k.textContent="Tersalin ✔");
-      c.append(k);
-    }
+    c.append(el("h2",judul), el("p","© VOID LUAC"));
     for(const a of r.assets){
       const row=el("div",null,"row"), d=el("button",`⬇️ ${a.name} (${a.download_count} download)`,"dl");
-      row.style.marginTop="12px";
+      row.style.marginBottom="12px";
       d.onclick=()=>location.href=a.browser_download_url;
       row.append(d); c.append(row);
     }
+    c.append(tombolLike(r.id));
+    const info=el("div",null,"ket");
+    info.append(el("p","Kegunaan: "+(guna||"-")), el("p","CMD: "+(cmd?cmd.trim():"-")));
+    if(cmd){
+      const k=el("button","📋 Salin CMD");
+      k.onclick=()=>navigator.clipboard.writeText(cmd.trim()).then(()=>k.textContent="Tersalin ✔");
+      info.append(k);
+    }
+    c.append(info);
     box.append(c);
   }
   if(!box.children.length) box.append(el("p","Belum ada file.","sub"));
